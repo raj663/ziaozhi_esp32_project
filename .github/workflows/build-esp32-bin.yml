@@ -1,0 +1,67 @@
+name: Build XiaoZhi ESP32 Firmware (Schematic v3)
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_ip:
+        description: 'XiaoZhi server IP override'
+        required: false
+        default: '49.42.230.191'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup ESP-IDF
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.4
+          target: esp32
+
+      - name: Inject schematic v3 overrides
+        shell: bash
+        run: |
+          cat << 'EOF' > main/user_pin_override.h
+          #pragma once
+          #define USER_SERVER_IP "${{ inputs.server_ip }}"
+          #define USER_MIC_SCK   33
+          #define USER_MIC_WS    25
+          #define USER_MIC_SD    32
+          #define USER_SPK_DIN   14
+          #define USER_SPK_BCLK  26
+          #define USER_SPK_LRC   27
+          #define USER_OLED_SDA  21
+          #define USER_OLED_SCL  22
+          #define USER_LED_GPIO  18
+          EOF
+
+      - name: Build ESP32 firmware
+        shell: bash
+        run: |
+          idf.py set-target esp32
+          idf.py build
+
+      - name: Package merged binary and artifacts
+        shell: bash
+        run: |
+          mkdir -p release_bin
+          cp build/bootloader/bootloader.bin release_bin/ || true
+          cp build/partition_table/partition-table.bin release_bin/ || true
+          cp build/*.bin release_bin/ || true
+          python -m esptool --chip esp32 merge_bin -o release_bin/xiaozhi-schematic-v3-merged.bin \
+            --flash_mode dio --flash_freq 40m --flash_size 4MB \
+            0x1000 build/bootloader/bootloader.bin \
+            0x8000 build/partition_table/partition-table.bin \
+            0x10000 build/*.bin || true
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiaozhi-esp32-schematic-v3
+          path: release_bin/
+          
