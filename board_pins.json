@@ -1,0 +1,37 @@
+{
+  "board": "ESP32 DEVKIT V1 DOIT (30-pin)",
+  "source_schematic": "1000288515_6.webp",
+  "server_ip": "49.42.230.191",
+  "mic_inmp441": {
+    "sck": 33,
+    "ws": 25,
+    "sd": 32,
+    "lr": "GND",
+    "vdd": "3V3"
+  },
+  "amp_max98357a": {
+    "din": 14,
+    "bclk": 26,
+    "lrck": 27,
+    "gain": "GND",
+    "vin_recommended": "5V"
+  },
+  "oled_ssd1306": {
+    "sda": 21,
+    "scl": 22,
+    "addr_primary": "0x3C",
+    "addr_alt": "0x3D",
+    "width": 128,
+    "height": 64
+  },
+  "led": {
+    "gpio": 18,
+    "resistor_ohm": 220
+  },
+  "power": {
+    "charger": "TP4056",
+    "cell": "18650",
+    "switch": "SK12D07VG5-BF",
+    "boost": "STEP_UP"
+  }
+}
