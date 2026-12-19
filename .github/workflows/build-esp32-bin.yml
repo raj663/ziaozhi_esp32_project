@@ -64,4 +64,3 @@ jobs:
         with:
           name: xiaozhi-esp32-schematic-v3
           path: release_bin/
-          
